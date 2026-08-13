@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <!--
+    Life Dashboard — index.html
+    Features:
+      - Custom greeting name (modal)
+      - Changeable Pomodoro duration
+      - Duplicate task prevention
+      - Task sorting (default / A-Z / done-last)
+    Structure:
+      <header>  — Greeting · Clock · Set Name · Theme Toggle
+      #name-modal — Set greeting name dialog
+      <main>    — Timer widget | Todo widget | Links widget
+      <footer>  — Tagline
+  -->
+
+  <body class="light">
+
+    <!-- ══════════════════════════════════════════════════
+         HEADER
+    ═══════════════════════════════════════════════════ -->
+    <header id="site-header">
+
+      <div class="header-left">
+        <!-- Greeting: "Good Morning, Alex! ☀️" -->
+        <div id="greeting">Good Morning ☀️</div>
+        <!-- Live HH:MM:SS · Weekday, Month Day, Year -->
+        <div id="datetime">Loading…</div>
+      </div>
+
+      <div class="header-right">
+        <!-- Opens the set-name modal -->
+        <button
+          id="btn-set-name"
+          aria-label="Set your name for the greeting"
+          title="Set greeting name"
+        >✏️ Set Name</button>
+
+        <!-- Dark / light toggle -->
+        <button
+          id="theme-toggle"
+          aria-label="Toggle dark/light mode"
+          title="Toggle theme"
+        >🌙</button>
+      </div>
+
+    </header>
+
+    <!-- ══════════════════════════════════════════════════
+         SET-NAME MODAL
+         Opened by #btn-set-name; closed by Save / Cancel / Esc
+    ═══════════════════════════════════════════════════ -->
+    <div
+      id="name-modal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <div class="modal-box">
+        <button class="modal-close" id="btn-name-cancel-x" aria-label="Close dialog">✕</button>
+        <h3 id="modal-title">👋 What's your name?</h3>
+        <p class="modal-desc">We'll personalise your greeting with it.</p>
+        <input
+          type="text"
+          id="name-input"
+          placeholder="e.g. Alex"
+          aria-label="Your name"
+          maxlength="40"
+        />
+        <div class="modal-actions">
+          <button id="btn-name-save"   aria-label="Save name">Save</button>
+          <button id="btn-name-cancel" aria-label="Cancel" class="btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         MAIN DASHBOARD GRID
+    ═══════════════════════════════════════════════════ -->
+    <main id="dashboard">
+
+      <!-- ── WIDGET 1: Focus Timer ──────────────────── -->
+      <section class="widget" id="timer-widget" aria-label="Focus Timer">
+
+        <div class="widget-header">
+          <h2>🎯 Focus Timer</h2>
+        </div>
+
+        <div class="widget-body">
+
+          <!-- MM:SS countdown -->
+          <div id="timer-display" aria-live="polite" aria-atomic="true">25:00</div>
+          <!-- Status: Ready / Focusing… / Paused / Session complete! -->
+          <div id="timer-status" aria-live="polite">Ready</div>
+
+          <!-- Start / Stop / Reset -->
+          <div id="timer-controls">
+            <button id="btn-start" aria-label="Start timer">▶ Start</button>
+            <button id="btn-stop"  aria-label="Stop timer"  disabled>⏸ Stop</button>
+            <button id="btn-reset" aria-label="Reset timer">↺ Reset</button>
+          </div>
+
+          <!-- Custom duration row — change minutes, apply with Set button -->
+          <div id="timer-duration-row">
+            <label for="timer-duration-input" id="timer-duration-label">
+              Duration (min):
+            </label>
+            <input
+              type="number"
+              id="timer-duration-input"
+              value="25"
+              min="1"
+              max="120"
+              aria-label="Set timer duration in minutes"
+            />
+            <button id="btn-set-duration" aria-label="Apply new timer duration">Set</button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── WIDGET 2: Todo List ────────────────────── -->
+      <section class="widget" id="todo-widget" aria-label="Todo List">
+
+        <div class="widget-header">
+          <h2>✅ Todo List</h2>
+          <span id="todo-count" class="badge" aria-label="Tasks remaining">0</span>
+        </div>
+
+        <div class="widget-body">
+
+          <!-- Add task -->
+          <div id="todo-input-row">
+            <input
+              type="text"
+              id="todo-input"
+              placeholder="Add a new task…"
+              aria-label="New task text"
+              maxlength="120"
+            />
+            <button id="btn-add-todo" aria-label="Add task">Add</button>
+          </div>
+
+          <!-- Duplicate warning — shown briefly when a duplicate is detected -->
+          <div id="todo-duplicate-warn" class="duplicate-warn" hidden
+               aria-live="polite" role="alert">
+            ⚠️ This task already exists!
+          </div>
+
+          <!-- Sort controls -->
+          <div id="todo-sort-bar">
+            <span class="sort-label">Sort:</span>
+            <button class="sort-btn active" data-sort="default" aria-label="Sort by date added (default)">Default</button>
+            <button class="sort-btn" data-sort="az"      aria-label="Sort alphabetically A to Z">A → Z</button>
+            <button class="sort-btn" data-sort="za"      aria-label="Sort alphabetically Z to A">Z → A</button>
+            <button class="sort-btn" data-sort="pending" aria-label="Show pending tasks first">Pending first</button>
+          </div>
+
+          <!-- Task list -->
+          <ul id="todo-list" aria-label="Task list"></ul>
+          <div id="todo-empty" class="empty-state">No tasks yet — add one above!</div>
+
+        </div>
+      </section>
+
+      <!-- ── WIDGET 3: Quick Links ──────────────────── -->
+      <section class="widget" id="links-widget" aria-label="Quick Links">
+
+        <div class="widget-header">
+          <h2>🔗 Quick Links</h2>
+          <button id="btn-add-link" aria-label="Add a new quick link">+ Add Link</button>
+        </div>
+
+        <div class="widget-body">
+          <div id="links-container" aria-label="Saved links"></div>
+          <div id="links-empty" class="empty-state">No links yet — add one above!</div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ══════════════════════════════════════════════════
+         FOOTER
+    ═══════════════════════════════════════════════════ -->
+    <footer id="site-footer">
+      <span>Life Dashboard &mdash; Your personal productivity hub</span>
+    </footer>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>

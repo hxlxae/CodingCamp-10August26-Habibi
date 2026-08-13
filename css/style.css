@@ -1,0 +1,911 @@
+/* ================================================================
+   style.css — Life Dashboard
+   Single stylesheet · all theming via CSS custom properties
+   Sections:
+     1.  CSS Custom Properties (Light & Dark)
+     2.  Base Reset & Box Model
+     3.  Header
+     4.  Main Dashboard Grid
+     5.  Widget Base
+     6.  Empty State & Badge
+     7.  Focus Timer Widget
+     8.  Todo List Widget
+     9.  Quick Links Widget
+     10. Set-Name Modal
+     11. Footer
+     12. Animations
+     13. Responsive — Tablet  (≤ 1024px)
+     14. Responsive — Mobile  (≤ 768px)
+     15. Responsive — Small   (≤ 480px)
+================================================================ */
+
+
+/* ── 1. CSS Custom Properties ──────────────────────────────── */
+
+/* Light theme — applied to :root (default) */
+:root {
+  --bg:            #f0f2f5;
+  --surface:       #ffffff;
+  --surface-alt:   #f7f8fa;
+  --text:          #1a1a2e;
+  --text-muted:    #6b7280;
+  --accent:        #4f46e5;
+  --accent-hover:  #4338ca;
+  --accent-light:  #eef2ff;
+  --border:        #e5e7eb;
+  --shadow:        0 2px 8px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.05);
+  --shadow-hover:  0 6px 20px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.08);
+  --shadow-modal:  0 20px 60px rgba(0,0,0,.18), 0 4px 16px rgba(0,0,0,.1);
+  --timer-color:   #4f46e5;
+  --btn-start:     #16a34a;
+  --btn-start-h:   #15803d;
+  --btn-stop:      #ca8a04;
+  --btn-stop-h:    #a16207;
+  --btn-reset:     #6b7280;
+  --btn-reset-h:   #4b5563;
+  --danger:        #dc2626;
+  --danger-h:      #b91c1c;
+  --warn-bg:       #fffbeb;
+  --warn-border:   #fcd34d;
+  --warn-text:     #92400e;
+  --done-color:    #9ca3af;
+  --radius:        14px;
+  --radius-sm:     8px;
+  --transition:    0.25s ease;
+}
+
+/* Dark theme — toggled by adding class "dark" to <body> */
+body.dark {
+  --bg:            #0f0f1a;
+  --surface:       #1a1a2e;
+  --surface-alt:   #1e1e35;
+  --text:          #e8eaf6;
+  --text-muted:    #9ca3af;
+  --accent:        #818cf8;
+  --accent-hover:  #a5b4fc;
+  --accent-light:  #1e1b4b;
+  --border:        #2d2d4a;
+  --shadow:        0 2px 8px rgba(0,0,0,.4),  0 1px 3px rgba(0,0,0,.3);
+  --shadow-hover:  0 6px 20px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.4);
+  --shadow-modal:  0 20px 60px rgba(0,0,0,.6), 0 4px 16px rgba(0,0,0,.4);
+  --timer-color:   #818cf8;
+  --btn-start:     #16a34a;
+  --btn-start-h:   #22c55e;
+  --btn-stop:      #ca8a04;
+  --btn-stop-h:    #eab308;
+  --btn-reset:     #4b5563;
+  --btn-reset-h:   #6b7280;
+  --danger:        #ef4444;
+  --danger-h:      #f87171;
+  --warn-bg:       #1c1507;
+  --warn-border:   #854d0e;
+  --warn-text:     #fcd34d;
+  --done-color:    #4b5563;
+}
+
+
+/* ── 2. Base Reset & Box Model ─────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+ul { list-style: none; }
+
+/* Shared button base */
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--transition),
+    box-shadow       var(--transition),
+    opacity          var(--transition),
+    transform        0.1s ease;
+}
+
+button:active        { transform: scale(0.96); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Shared text input base */
+input[type="text"],
+input[type="number"] {
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  transition: border-color var(--transition), background var(--transition);
+  outline: none;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus   { border-color: var(--accent); background: var(--surface); }
+
+input[type="text"]::placeholder { color: var(--text-muted); }
+
+/* Remove number input spinner arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+
+/* ── 3. Header ─────────────────────────────────────────────── */
+
+#site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+#greeting {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+#datetime {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums; /* prevents layout shift as digits change */
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* "✏️ Set Name" button */
+#btn-set-name {
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  border-radius: 999px;
+  transition: background-color var(--transition), color var(--transition),
+              box-shadow var(--transition), transform 0.15s ease;
+}
+
+#btn-set-name:hover {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(79,70,229,.3);
+  transform: translateY(-1px);
+}
+
+/* Circular theme toggle */
+#theme-toggle {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  color: var(--text);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color var(--transition), border-color var(--transition),
+              transform 0.2s ease;
+}
+
+#theme-toggle:hover {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  transform: rotate(22deg) scale(1.08);
+}
+
+
+/* ── 4. Main Dashboard Grid ────────────────────────────────── */
+
+#dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1fr;
+  gap: 1.5rem;
+  padding: 2rem;
+  max-width: 1300px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+
+/* ── 5. Widget Base ────────────────────────────────────────── */
+
+.widget {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: background-color var(--transition), border-color var(--transition),
+              box-shadow var(--transition);
+}
+
+.widget:hover { box-shadow: var(--shadow-hover); }
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+  transition: border-color var(--transition);
+}
+
+.widget-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.widget-body { padding: 1.25rem 1.4rem; }
+
+
+/* ── 6. Empty State & Badge ────────────────────────────────── */
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  padding: 1.5rem 0;
+}
+
+.badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  min-width: 1.4rem;
+  text-align: center;
+  line-height: 1.5;
+  transition: background-color var(--transition);
+}
+
+
+/* ── 7. Focus Timer Widget ─────────────────────────────────── */
+
+#timer-widget { text-align: center; }
+
+/* Large MM:SS countdown */
+#timer-display {
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--timer-color);
+  line-height: 1;
+  margin: 0.75rem 0 0.4rem;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--transition);
+}
+
+/* Slow pulse while running */
+#timer-display.pulse { animation: timerPulse 1.2s ease-in-out infinite; }
+
+@keyframes timerPulse {
+  0%, 100% { opacity: 1;   }
+  50%       { opacity: 0.5; }
+}
+
+/* Status label */
+#timer-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* Start / Stop / Reset row */
+#timer-controls {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#timer-controls button {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.8rem;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+#btn-start             { background: var(--btn-start);   }
+#btn-start:hover:not(:disabled) { background: var(--btn-start-h); }
+
+#btn-stop              { background: var(--btn-stop);    }
+#btn-stop:hover:not(:disabled)  { background: var(--btn-stop-h);  }
+
+#btn-reset             { background: var(--btn-reset);   }
+#btn-reset:hover:not(:disabled) { background: var(--btn-reset-h); }
+
+#timer-controls button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Duration row (custom Pomodoro minutes) ── */
+#timer-duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+#timer-duration-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#timer-duration-input {
+  width: 4rem;
+  text-align: center;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+#btn-set-duration {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+#btn-set-duration:hover { background: var(--accent-hover); }
+
+
+/* ── 8. Todo List Widget ───────────────────────────────────── */
+
+/* Input + Add row */
+#todo-input-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+#todo-input-row input { flex: 1; }
+
+#btn-add-todo {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#btn-add-todo:hover { background: var(--accent-hover); }
+
+/* Duplicate warning banner */
+.duplicate-warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.6rem;
+  animation: fadeInUp 0.2s ease forwards;
+}
+
+/* Sort bar */
+#todo-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.sort-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 0.1rem;
+}
+
+.sort-btn {
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+  padding: 0.28rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  transition: background-color var(--transition), color var(--transition),
+              border-color var(--transition);
+}
+
+.sort-btn:hover {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Active sort button */
+.sort-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Scrollable task list */
+#todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+/* Slim custom scrollbar */
+#todo-list::-webkit-scrollbar       { width: 4px; }
+#todo-list::-webkit-scrollbar-track { background: transparent; }
+#todo-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+/* Task row */
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition), border-color var(--transition),
+              opacity var(--transition);
+}
+
+.todo-item:hover { background: var(--surface-alt); }
+.todo-item.done  { opacity: 0.6; }
+
+/* Custom checkbox */
+.todo-check {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.todo-check:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* CSS checkmark */
+.todo-check:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 0px;
+  width: 5px; height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.todo-check:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Task text */
+.todo-text {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--text);
+  word-break: break-word;
+  line-height: 1.4;
+  transition: color var(--transition);
+}
+
+.todo-item.done .todo-text {
+  text-decoration: line-through;
+  color: var(--done-color);
+}
+
+/* Inline edit input */
+.todo-edit-input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  outline: none;
+  width: 100%;
+}
+
+/* Action buttons */
+.todo-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
+
+.btn-icon {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  transition: background-color var(--transition), color var(--transition),
+              border-color var(--transition);
+}
+
+.btn-icon:hover {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-icon.btn-delete:hover {
+  background: #fef2f2;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+body.dark .btn-icon.btn-delete:hover {
+  background: #2d1515;
+  color: var(--danger-h);
+  border-color: var(--danger-h);
+}
+
+.btn-icon.btn-save:hover {
+  background: #f0fdf4;
+  color: var(--btn-start);
+  border-color: var(--btn-start);
+}
+body.dark .btn-icon.btn-save:hover {
+  background: #14281a;
+  color: var(--btn-start-h);
+  border-color: var(--btn-start-h);
+}
+
+
+/* ── 9. Quick Links Widget ─────────────────────────────────── */
+
+#btn-add-link {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+#btn-add-link:hover { background: var(--accent-hover); }
+
+#links-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.link-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--accent-light);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: background-color var(--transition), color var(--transition),
+              box-shadow var(--transition), transform 0.15s ease;
+}
+
+.link-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(79,70,229,.35);
+  transform: translateY(-2px);
+}
+
+.link-favicon {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Red ✕ badge — visible on hover */
+.btn-delete-link {
+  position: absolute;
+  top: -6px; right: -6px;
+  width: 1.2rem; height: 1.2rem;
+  background: var(--danger);
+  color: #fff;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  font-size: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.link-item:hover .btn-delete-link  { opacity: 1; }
+.btn-delete-link:hover             { background: var(--danger-h); transform: scale(1.18); }
+
+
+/* ── 10. Set-Name Modal ────────────────────────────────────── */
+
+/* Full-screen semi-transparent backdrop */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease forwards;
+}
+
+/* Hide with [hidden] attribute — JS toggles this */
+.modal-overlay[hidden] { display: none; }
+
+/* Modal card */
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-modal);
+  padding: 2rem 2rem 1.75rem;
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+  animation: slideUp 0.25s ease forwards;
+}
+
+/* X close button (top-right corner) */
+.modal-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  background: var(--bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Modal heading */
+.modal-box h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.35rem;
+  letter-spacing: -0.02em;
+}
+
+/* Modal sub-text */
+.modal-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.1rem;
+}
+
+/* Name text input — full width */
+.modal-box input[type="text"] {
+  width: 100%;
+  font-size: 1rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 1.1rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Save / Cancel row */
+.modal-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+/* Save button */
+#btn-name-save {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.55rem 1.25rem;
+}
+
+#btn-name-save:hover { background: var(--accent-hover); }
+
+/* Cancel button */
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+  padding: 0.55rem 1rem;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+
+/* ── 11. Footer ────────────────────────────────────────────── */
+
+#site-footer {
+  text-align: center;
+  padding: 1.5rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  transition: border-color var(--transition);
+}
+
+
+/* ── 12. Animations ────────────────────────────────────────── */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.todo-item, .link-item { animation: fadeInUp 0.2s ease forwards; }
+
+
+/* ── 13. Responsive — Tablet (≤ 1024px) ───────────────────── */
+
+@media (max-width: 1024px) {
+  #dashboard {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #todo-widget {
+    grid-column: 1 / -1; /* full width */
+  }
+}
+
+
+/* ── 14. Responsive — Mobile (≤ 768px) ────────────────────── */
+
+@media (max-width: 768px) {
+  #site-header {
+    padding: 1rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  #greeting  { font-size: 1.1rem; }
+  #datetime  { font-size: 0.78rem; }
+
+  #btn-set-name { font-size: 0.78rem; padding: 0.4rem 0.75rem; }
+
+  #dashboard {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  #todo-widget  { grid-column: unset; }
+
+  #timer-display { font-size: 3rem; }
+
+  .widget-header { padding: 0.9rem 1.1rem 0.75rem; }
+  .widget-body   { padding: 1rem 1.1rem; }
+
+  .modal-box { padding: 1.5rem 1.25rem; }
+}
+
+
+/* ── 15. Responsive — Small Mobile (≤ 480px) ──────────────── */
+
+@media (max-width: 480px) {
+  #timer-display { font-size: 2.5rem; }
+
+  #timer-controls        { gap: 0.4rem; }
+  #timer-controls button { padding: 0.5rem 0.8rem; font-size: 0.75rem; }
+
+  #timer-duration-row    { gap: 0.4rem; }
+  #timer-duration-input  { width: 3.5rem; }
+
+  .link-btn { max-width: 130px; }
+
+  #todo-sort-bar { gap: 0.3rem; }
+  .sort-btn      { padding: 0.25rem 0.5rem; font-size: 0.7rem; }
+}
